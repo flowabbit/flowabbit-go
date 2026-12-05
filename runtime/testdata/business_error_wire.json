@@ -1,0 +1,17 @@
+[
+  {"name":"backend problem details","status":400,"kind":"validation","body":{"type":"/docs/errors/SHIPMENT_REQUEST_INVALID","code":"SHIPMENT_REQUEST_INVALID","status":400,"title":"Request failed","detail":"Invalid shipment request format","request_id":"9b2f6c1e-4d0a-4f3b-8e57-2c1d7a6b5f40"},"code":"SHIPMENT_REQUEST_INVALID","message":"Invalid shipment request format","request_id":"9b2f6c1e-4d0a-4f3b-8e57-2c1d7a6b5f40"},
+  {"name":"bearer failure is a business problem","status":401,"kind":"auth","body":{"code":"OAUTH_TOKEN_REVOKED","status":401,"detail":"Access token has been revoked","request_id":"req-sdk-401"},"code":"OAUTH_TOKEN_REVOKED","message":"Access token has been revoked","request_id":"req-sdk-401"},
+  {"name":"code and detail win over legacy fields","status":403,"kind":"auth","body":{"code":"PERMISSION_DENIED","error_code":"wrong","error":"wrong","detail":"Permission denied","message":"PRIVATE_DIAGNOSTIC","error_description":"PRIVATE_DIAGNOSTIC"},"code":"PERMISSION_DENIED","message":"Permission denied","request_id":""},
+  {"name":"unknown future code is preserved","status":409,"kind":"validation","body":{"code":"FUTURE_BUSINESS_CONFLICT","detail":"Conflict"},"code":"FUTURE_BUSINESS_CONFLICT","message":"Conflict","request_id":""},
+  {"name":"rate limit keeps code","status":429,"kind":"rate_limit","body":{"code":"OPEN_API_RATE_LIMITED","detail":"Too many requests","request_id":"req-sdk-429"},"code":"OPEN_API_RATE_LIMITED","message":"Too many requests","request_id":"req-sdk-429"},
+  {"name":"missing detail does not promote legacy message","status":500,"kind":"server","body":{"code":"INTERNAL_ERROR","message":"PRIVATE_DIAGNOSTIC"},"code":"INTERNAL_ERROR","message":"","request_id":""},
+  {"name":"localized detail with field errors is kept verbatim","status":422,"kind":"validation","body":{"code":"VALIDATION_ERROR","detail":"重量必须大于 0","errors":[{"location":"body","field":"weight","code":"VALIDATION_ERROR","detail":"重量必须大于 0"}]},"code":"VALIDATION_ERROR","message":"重量必须大于 0","request_id":""},
+  {"name":"legacy envelope is not the wire contract","status":400,"kind":"validation","body":{"error_code":"wrong","message":"legacy message","request_id":"req-legacy"},"code":"unknown_error","message":"","request_id":"req-legacy"},
+  {"name":"oauth token error shape is not a business response","status":400,"kind":"validation","body":{"error":"invalid_request","error_description":"not a business response"},"code":"unknown_error","message":"","request_id":""},
+  {"name":"number values are not strings","status":503,"kind":"server","body":{"code":503001,"detail":503,"request_id":42},"code":"unknown_error","message":"","request_id":""},
+  {"name":"compound values are not strings","status":500,"kind":"server","body":{"code":{"debug":"private"},"detail":["private"],"request_id":true},"code":"unknown_error","message":"","request_id":""},
+  {"name":"null values fall back","status":502,"kind":"server","body":{"code":null,"detail":null,"request_id":null},"code":"unknown_error","message":"","request_id":""},
+  {"name":"empty code falls back","status":404,"kind":"validation","body":{"code":"","detail":"","request_id":""},"code":"unknown_error","message":"","request_id":""},
+  {"name":"empty body","status":404,"kind":"validation","body":{},"code":"unknown_error","message":"","request_id":""},
+  {"name":"non-error status maps to base error","status":302,"kind":"base","body":{"code":"UNEXPECTED_STATUS","detail":"Unexpected"},"code":"UNEXPECTED_STATUS","message":"Unexpected","request_id":""}
+]
