@@ -16,4 +16,4 @@
 package flowabbit
 
 // SDKVersion is reported in the User-Agent header.
-const SDKVersion = "1.0.0"
+const SDKVersion = "1.1.0"

@@ -37,6 +37,7 @@ func jsonOperations() []jsonOperation {
 	ctx := context.Background()
 	ids := map[string]any{"shipment_ids": []any{"shp_1", "shp_2"}}
 	remove := map[string]any{"shipment_ids": []any{"shp_1"}, "reason": "not_handed"}
+	split := map[string]any{"groups": []any{[]any{float64(1)}, []any{float64(2), float64(3)}}, "reference_nos": []any{"R1-A", "R1-B"}}
 	rates := map[string]any{"requests": []any{map[string]any{"x": float64(1)}}}
 	query := map[string]any{"reference_nos": []any{"R1"}}
 	trackers := map[string]any{"tracking_nos": []any{"T1"}}
@@ -50,6 +51,7 @@ func jsonOperations() []jsonOperation {
 		{"query_shipments", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Shipments.Query(ctx, query) }, "POST", "/tms/shipments/query", query, true},
 		{"get_shipment", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Shipments.Get(ctx, "shp_1") }, "GET", "/tms/shipments/shp_1", nil, true},
 		{"cancel_shipment", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Shipments.Cancel(ctx, "shp_1") }, "POST", "/tms/shipments/shp_1/cancel", nil, true},
+		{"split_shipment", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Shipments.Split(ctx, "shp_1", split) }, "POST", "/tms/shipments/shp_1/split", split, false},
 		{"query_trackers", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Trackers.Query(ctx, trackers) }, "POST", "/tms/trackers/query", trackers, true},
 		{"request_manifest", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Manifests.Request(ctx, ids) }, "POST", "/tms/shipments/manifest", ids, true},
 		{"list_manifests", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Manifests.List(ctx, nil) }, "GET", "/tms/manifests", nil, true},

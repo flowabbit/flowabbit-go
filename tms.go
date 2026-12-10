@@ -22,7 +22,7 @@ type TmsResource struct {
 }
 
 // ShipmentsResource exposes the shipment operations: Create, Modify, Query,
-// Get and Cancel.
+// Get, Cancel and Split.
 type ShipmentsResource struct {
 	client *FlowabbitClient
 }
@@ -80,6 +80,27 @@ func (r *ShipmentsResource) Cancel(ctx context.Context, shipmentID string) (*API
 		return nil, err
 	}
 	return r.client.internalRequest(ctx, "POST", "/tms/shipments/"+id+"/cancel", nil, true)
+}
+
+// Split issues POST /tms/shipments/{id}/split: split a shipment by package
+// into new shipments before it is handed over to the carrier. body["groups"]
+// lists the package numbers (from 1) of each new shipment, in order; the
+// optional body["reference_nos"] gives each new shipment its reference_no
+// (default "<original reference_no>-<group number>") and the optional
+// body["item_packages"] assigns a package to declared items that have none.
+// Each new shipment is quoted and charged; an original shipment that is still
+// active goes into cancellation and is refunded when the cancellation
+// completes. The response lists the new shipment IDs in group order.
+//
+// Never retried automatically: a lost response may hide a split that
+// succeeded, and repeating it returns SHIPMENT_SPLIT_ALREADY; read the
+// shipment with Get before trying again.
+func (r *ShipmentsResource) Split(ctx context.Context, shipmentID string, body map[string]any) (*APIResponse, error) {
+	id, err := segment("shipmentID", shipmentID)
+	if err != nil {
+		return nil, err
+	}
+	return r.client.internalRequest(ctx, "POST", "/tms/shipments/"+id+"/split", body, false)
 }
 
 // AllEntriesHaveReferenceNo reports whether body["shipments"] is a non-empty

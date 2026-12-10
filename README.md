@@ -12,7 +12,7 @@ third-party dependencies.
 ## Installation
 
 ```bash
-go get github.com/flowabbit/flowabbit-go@v1.0.0
+go get github.com/flowabbit/flowabbit-go@v1.1.0
 ```
 
 ```go
@@ -176,6 +176,7 @@ Automatic retries (network error, 429, 5xx) follow the last column; the OAuth to
 | `query_shipments` | `POST /tms/shipments/query` | `client.Tms.Shipments.Query(ctx, body)` | yes (read-only) |
 | `get_shipment` | `GET /tms/shipments/{id}` | `client.Tms.Shipments.Get(ctx, shipmentID)` | yes |
 | `cancel_shipment` | `POST /tms/shipments/{id}/cancel` | `client.Tms.Shipments.Cancel(ctx, shipmentID)` | yes (a repeated cancel returns the current status) |
+| `split_shipment` | `POST /tms/shipments/{id}/split` | `client.Tms.Shipments.Split(ctx, shipmentID, body)` | never (a repeated split returns `SHIPMENT_SPLIT_ALREADY`) |
 | `query_trackers` | `POST /tms/trackers/query` | `client.Tms.Trackers.Query(ctx, body)` | yes (read-only) |
 | `request_manifest` | `POST /tms/shipments/manifest` | `client.Tms.Manifests.Request(ctx, body)` | yes (a manifested or scheduled shipment returns its `manifest_no` again) |
 | `list_manifests` | `GET /tms/manifests` | `client.Tms.Manifests.List(ctx, query)` | yes |
@@ -281,7 +282,7 @@ Default is `MaxRetries=3`. Network errors, 429 and 5xx are retried for
 `GET`, `HEAD`, `DELETE` and `OPTIONS`, and for the `POST` operations whose
 replay cannot repeat an effect (see the Retried column under Operations).
 `POST /tms/shipments` is retried only when every entry carries a non-blank
-`reference_no`; modify and handover item removal are never retried.
+`reference_no`; modify, split and handover item removal are never retried.
 
 ### Runtime helpers (under `runtime`)
 
