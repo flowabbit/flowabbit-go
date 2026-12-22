@@ -4,6 +4,62 @@ All notable changes to this project are documented in this file. The format
 is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-22
+
+### Added
+
+- Saved payment methods: `client.Bms.PaymentMethods.List(ctx)` calls
+  `GET /bms/payment-methods` (operation `list_payment_methods`, new scope
+  `bms.payment_method:read`). It lists the saved payment methods of the
+  token's customer that allow automatic charges: `id`, `method_type`
+  (`card` or `paypal`), `card_brand`, `card_last4`, `card_exp_month`,
+  `card_exp_year`, `currencies` (the currencies the method can pay in now)
+  and `status`: `active` when the method can be charged, or `unavailable`
+  when the App's payment provider connection has ended or cannot take
+  payments now. An `unavailable` method is still listed, its `currencies` is
+  empty, and a shipment request that pays with it is refused with
+  `PAYMENT_METHOD_UNAVAILABLE`. Retried automatically like every read.
+- New optional request field `payment` for shipment creation and shipment
+  split. Request bodies are plain maps, so it needs no other SDK change.
+  `{"method": "wallet"}` (the default when `payment` is omitted) pays from
+  the wallet as before; `{"method": "saved_payment_method",
+  "saved_payment_method_id": "<id>"}` pays with a saved payment method from
+  the list above, in one charge for every accepted entry (or group), so the
+  entries must share one currency. A missing or unknown
+  `saved_payment_method_id` is a validation error on that field.
+- New response field `payment` on shipment creation and shipment split,
+  present only when a saved payment method paid: `method`, `payment_id`,
+  `status` (`captured`, `capture_pending`, `released` or `capture_failed`),
+  `amount` and `currency`.
+- New optional request fields that can change the price and are part of the
+  rate lock: `district` on an address, `ldm` (loading metres of each piece)
+  on a package, `pallet_type` and `stackable` on a package with the
+  `handling_unit` `pallet`, and the shipment options `signature_type`
+  (`none`, `indirect`, `direct` or `adult`) and `payment_type` (`sender`,
+  `recipient` or `third_party`). Send the same values when you create the
+  shipment. Request bodies are plain maps, so they need no other SDK change.
+- New optional fields on a returned rate: `dimensions_not_provided` (`true`
+  when the price was calculated without package dimensions and can change
+  once the package is measured) and `reclassified_from` (the products the
+  shipment was moved from by the reclassification rules of the App).
+- Newly declared error codes for shipment creation and shipment split:
+  `PAYMENT_CURRENCY_MIXED`, `PAYMENT_PROVIDER_NOT_CONNECTED`,
+  `PAYMENT_METHOD_UNAVAILABLE`, `PAYMENT_METHOD_NOT_ELIGIBLE`,
+  `PAYMENT_DISPUTE_OPEN`, `PAYMENT_AMOUNT_BELOW_MINIMUM`, `PAYMENT_DECLINED`,
+  `PAYMENT_AUTHENTICATION_REQUIRED` and `PAYMENT_NOT_APPLICABLE` (409), and
+  `PAYMENT_PROVIDER_UNAVAILABLE` (503). The 409 codes are never retried
+  automatically. `PAYMENT_PROVIDER_UNAVAILABLE` follows the existing rule:
+  shipment creation is retried only when every entry carries a
+  `reference_no`, and a split is never retried. A retry never charges twice:
+  an authorization whose shipments were not created is released.
+- New webhook events: `payment.succeeded` (a payment was charged),
+  `payment.failed` (a payment failed or expired), `payment.action_required`
+  (a charge needs the customer to confirm it in the customer portal) and
+  `withdrawal.completed` (every part of a wallet withdrawal has finished).
+  Each payload carries `app_id`; amounts are integers in minor currency
+  units. The payload fields are described in the API reference. The webhook
+  verifier reads any event type, so they need no SDK change.
+
 ## [1.1.0] - 2026-12-10
 
 ### Added
@@ -92,5 +148,6 @@ First public release of the Flowabbit Go SDK (`github.com/flowabbit/flowabbit-go
   without the `Authorization` header.
 - Requires Go 1.21 or later; standard library only.
 
+[1.2.0]: https://github.com/flowabbit/flowabbit-go/releases/tag/v1.2.0
 [1.1.0]: https://github.com/flowabbit/flowabbit-go/releases/tag/v1.1.0
 [1.0.0]: https://github.com/flowabbit/flowabbit-go/releases/tag/v1.0.0

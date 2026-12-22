@@ -38,6 +38,9 @@ func jsonOperations() []jsonOperation {
 	ids := map[string]any{"shipment_ids": []any{"shp_1", "shp_2"}}
 	remove := map[string]any{"shipment_ids": []any{"shp_1"}, "reason": "not_handed"}
 	split := map[string]any{"groups": []any{[]any{float64(1)}, []any{float64(2), float64(3)}}, "reference_nos": []any{"R1-A", "R1-B"}}
+	savedPayment := map[string]any{"method": "saved_payment_method", "saved_payment_method_id": "spm_1"}
+	createPaid := map[string]any{"shipments": []any{map[string]any{"reference_no": "R1"}}, "payment": savedPayment}
+	splitPaid := map[string]any{"groups": []any{[]any{float64(1)}, []any{float64(2)}}, "payment": savedPayment}
 	rates := map[string]any{"requests": []any{map[string]any{"x": float64(1)}}}
 	query := map[string]any{"reference_nos": []any{"R1"}}
 	trackers := map[string]any{"tracking_nos": []any{"T1"}}
@@ -47,11 +50,14 @@ func jsonOperations() []jsonOperation {
 		{"list_origins", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Origins.List(ctx) }, "GET", "/tms/origins", nil, true},
 		{"list_accounts", func(c *FlowabbitClient) (*APIResponse, error) { return c.Bms.Accounts.List(ctx) }, "GET", "/bms/accounts", nil, true},
 		{"list_accounts_by_currency", func(c *FlowabbitClient) (*APIResponse, error) { return c.Bms.Accounts.ListByCurrency(ctx, "USD") }, "GET", "/bms/accounts?currency=USD", nil, true},
+		{"list_payment_methods", func(c *FlowabbitClient) (*APIResponse, error) { return c.Bms.PaymentMethods.List(ctx) }, "GET", "/bms/payment-methods", nil, true},
 		{"list_rates", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Rates.List(ctx, rates) }, "POST", "/tms/rates", rates, true},
 		{"query_shipments", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Shipments.Query(ctx, query) }, "POST", "/tms/shipments/query", query, true},
 		{"get_shipment", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Shipments.Get(ctx, "shp_1") }, "GET", "/tms/shipments/shp_1", nil, true},
 		{"cancel_shipment", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Shipments.Cancel(ctx, "shp_1") }, "POST", "/tms/shipments/shp_1/cancel", nil, true},
 		{"split_shipment", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Shipments.Split(ctx, "shp_1", split) }, "POST", "/tms/shipments/shp_1/split", split, false},
+		{"split_shipment_with_payment", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Shipments.Split(ctx, "shp_1", splitPaid) }, "POST", "/tms/shipments/shp_1/split", splitPaid, false},
+		{"create_shipments_with_payment", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Shipments.Create(ctx, createPaid) }, "POST", "/tms/shipments", createPaid, true},
 		{"query_trackers", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Trackers.Query(ctx, trackers) }, "POST", "/tms/trackers/query", trackers, true},
 		{"request_manifest", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Manifests.Request(ctx, ids) }, "POST", "/tms/shipments/manifest", ids, true},
 		{"list_manifests", func(c *FlowabbitClient) (*APIResponse, error) { return c.Tms.Manifests.List(ctx, nil) }, "GET", "/tms/manifests", nil, true},

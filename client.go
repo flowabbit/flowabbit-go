@@ -61,7 +61,7 @@ type FlowabbitClient struct {
 	// Tms holds the TMS resource namespace. Same field name across
 	// Python/PHP/Java for cross-language parity.
 	Tms *TmsResource
-	// Bms is the BMS namespace (Accounts).
+	// Bms is the BMS namespace (Accounts, PaymentMethods).
 	Bms *BmsResource
 	// Doc is the document center namespace (Documents).
 	Doc *DocResource
@@ -150,7 +150,7 @@ func New(opts Options) (*FlowabbitClient, error) {
 		Manifests: &ManifestsResource{client: c},
 		Handovers: &HandoversResource{client: c},
 	}
-	c.Bms = &BmsResource{client: c, Accounts: &AccountsResource{client: c}}
+	c.Bms = &BmsResource{client: c, Accounts: &AccountsResource{client: c}, PaymentMethods: &PaymentMethodsResource{client: c}}
 	c.Doc = &DocResource{client: c, Documents: &DocumentsResource{client: c}}
 	return c, nil
 }

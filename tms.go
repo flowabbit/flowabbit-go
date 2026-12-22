@@ -33,6 +33,14 @@ type ShipmentsResource struct {
 // order number). The customer is taken from the OAuth token; do not send
 // "customer_id".
 //
+// The optional body["payment"] chooses how the shipments are paid:
+// {"method": "wallet"} (the default when omitted) or {"method":
+// "saved_payment_method", "saved_payment_method_id": id}, with an id from
+// Bms.PaymentMethods.List. A saved payment method pays every accepted entry
+// in one charge, so the entries must share one currency. A declined payment
+// (PAYMENT_DECLINED) or one that needs the cardholder
+// (PAYMENT_AUTHENTICATION_REQUIRED) creates no shipment and is never retried.
+//
 // Retries on network errors / 429 / 5xx happen only when every entry has a
 // non-blank reference_no. A replayed entry that the server already created
 // comes back as SHIPMENT_REFERENCE_EXISTS with the existing shipment_id;
@@ -86,9 +94,10 @@ func (r *ShipmentsResource) Cancel(ctx context.Context, shipmentID string) (*API
 // into new shipments before it is handed over to the carrier. body["groups"]
 // lists the package numbers (from 1) of each new shipment, in order; the
 // optional body["reference_nos"] gives each new shipment its reference_no
-// (default "<original reference_no>-<group number>") and the optional
-// body["item_packages"] assigns a package to declared items that have none.
-// Each new shipment is quoted and charged; an original shipment that is still
+// (default "<original reference_no>-<group number>"), the optional
+// body["item_packages"] assigns a package to declared items that have none and
+// the optional body["payment"] chooses how the new shipments are paid, as in
+// Create. Each new shipment is quoted and charged; an original shipment that is still
 // active goes into cancellation and is refunded when the cancellation
 // completes. The response lists the new shipment IDs in group order.
 //

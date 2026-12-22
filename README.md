@@ -12,7 +12,7 @@ third-party dependencies.
 ## Installation
 
 ```bash
-go get github.com/flowabbit/flowabbit-go@v1.1.0
+go get github.com/flowabbit/flowabbit-go@v1.2.0
 ```
 
 ```go
@@ -170,6 +170,7 @@ Automatic retries (network error, 429, 5xx) follow the last column; the OAuth to
 | --- | --- | --- | --- |
 | `get_me` | `GET /me` | `client.Me(ctx)` | yes |
 | `list_origins` | `GET /tms/origins` | `client.Tms.Origins.List(ctx)` | yes |
+| `list_payment_methods` | `GET /bms/payment-methods` | `client.Bms.PaymentMethods.List(ctx)` | yes |
 | `list_rates` | `POST /tms/rates` | `client.Tms.Rates.List(ctx, body)` | yes (a quote charges nothing) |
 | `create_shipments` | `POST /tms/shipments` | `client.Tms.Shipments.Create(ctx, body)` | only when every entry has a `reference_no` |
 | `modify_shipment` | `POST /tms/shipments/modify` | `client.Tms.Shipments.Modify(ctx, body)` | never |
